@@ -120,6 +120,48 @@
     "importance_weight": 0.8
   },
   {
+    "canonical_name": "google sheets",
+    "category": "Data Analytics & BI",
+    "aliases": ["google sheets", "spreadsheets"],
+    "importance_weight": 0.8
+  },
+  {
+    "canonical_name": "qlik",
+    "category": "Data Analytics & BI",
+    "aliases": ["qlik", "qlikview", "qlik sense"],
+    "importance_weight": 0.8
+  },
+  {
+    "canonical_name": "alteryx",
+    "category": "Data Analytics & BI",
+    "aliases": ["alteryx"],
+    "importance_weight": 0.8
+  },
+  {
+    "canonical_name": "jupyter",
+    "category": "Data Analytics & BI",
+    "aliases": ["jupyter", "jupyter notebook", "jupyterlab", "google colab"],
+    "importance_weight": 0.8
+  },
+  {
+    "canonical_name": "databricks",
+    "category": "Data Engineering",
+    "aliases": ["databricks"],
+    "importance_weight": 0.9
+  },
+  {
+    "canonical_name": "streamlit",
+    "category": "Frameworks",
+    "aliases": ["streamlit", "gradio"],
+    "importance_weight": 0.85
+  },
+  {
+    "canonical_name": "agile",
+    "category": "Soft Skills",
+    "aliases": ["agile", "scrum", "jira", "kanban"],
+    "importance_weight": 0.75
+  },
+  {
     "canonical_name": "python",
     "category": "Languages",
     "aliases": ["python", "python3", "py"],

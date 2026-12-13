@@ -134,15 +134,16 @@ class RAGService:
             avg_score += score
 
         if resume_id is not None:
-            key = f"resume_{resume_id}_skills"
-            if key in vector_store.chunks_by_id and key not in seen_ids:
-                c = vector_store.chunks_by_id[key]
-                context_snippets.append(f"[{c['metadata']['source_title']}]: {c['content']}")
+            for key, c in vector_store.chunks_by_id.items():
+                if key.startswith(f"resume_{resume_id}_") and key not in seen_ids:
+                    context_snippets.append(f"[{c['metadata']['source_title']}]: {c['content']}")
+                    seen_ids.add(key)
         if job_id is not None:
             key = f"job_{job_id}_requirements"
             if key in vector_store.chunks_by_id and key not in seen_ids:
                 c = vector_store.chunks_by_id[key]
                 context_snippets.append(f"[{c['metadata']['source_title']}]: {c['content']}")
+                seen_ids.add(key)
 
         if results:
             avg_score /= len(results)

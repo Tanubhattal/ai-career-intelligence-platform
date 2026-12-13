@@ -309,7 +309,7 @@ export default function JobMatchPage() {
           </div>
 
           {/* XAI Rationale Breakdown */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
             <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800">
               <h3 className="text-lg font-bold text-white mb-4 flex items-center space-x-2">
                 <CheckCircle2 className="w-5 h-5 text-emerald-400" />
@@ -340,6 +340,23 @@ export default function JobMatchPage() {
               </ul>
             </div>
           </div>
+
+          {/* Transparent Scoring Formula Breakdown */}
+          {matchData?.explanation?.scoring_breakdown && (
+            <div className="p-6 rounded-2xl bg-slate-900 border border-slate-800">
+              <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-4">
+                Transparent 6-Factor Formula Breakdown
+              </h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                {Object.entries(matchData.explanation.scoring_breakdown).map(([factor, desc]) => (
+                  <div key={factor} className="p-3 rounded-xl bg-slate-800/50 border border-slate-700/50">
+                    <span className="font-bold text-indigo-300 uppercase">{factor.replace('_', ' ')}:</span>{' '}
+                    <span className="text-slate-300">{desc}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </>
       )}
     </div>

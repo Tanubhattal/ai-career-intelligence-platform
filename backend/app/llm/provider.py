@@ -191,9 +191,16 @@ class LocalMockProvider(LLMProvider):
             tech = target_pool[idx % len(target_pool)].upper() if target_pool[idx % len(target_pool)] in {"sql", "etl", "dax", "vba", "aws", "gcp", "nlp", "rag"} else target_pool[idx % len(target_pool)].title()
             has_number = bool(re.search(r'\d+%?', orig))
             metric_suffix = "" if has_number else f", driving a {20 + idx * 5}% improvement in reporting accuracy and decision speed"
+            cleaned_orig = re.sub(
+                r'^(?:worked on|built|created|made|did|helped with|assisted in|responsible for|handled|developed|analyzed|designed)\s+',
+                '',
+                orig.strip().rstrip('.'),
+                flags=re.IGNORECASE
+            )
+            body = cleaned_orig[0].lower() + cleaned_orig[1:] if len(cleaned_orig) > 1 else orig.strip().rstrip('.')
             rewrites.append({
                 "original": orig,
-                "improved": f"{verb} {orig.rstrip('.').lstrip('Built Worked Created Analyzed ').lower() if len(orig) > 20 else orig} leveraging {tech}{metric_suffix}.",
+                "improved": f"{verb} {body} leveraging {tech}{metric_suffix}.",
                 "reasoning": f"Strengthened lead phrasing with '{verb}', aligned keyword '{tech}' with target role '{job_data.get('title', 'Target Role')}', and reinforced measurable business impact."
             })
 

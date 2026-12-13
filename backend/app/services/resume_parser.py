@@ -13,21 +13,44 @@ try:
 except ImportError:
     pdfplumber = None
 
+try:
+    import docx  # python-docx
+except ImportError:
+    docx = None
+
 
 SECTION_HEADERS = {
-    "summary": ["summary", "professional summary", "profile", "objective", "career objective", "about me"],
-    "experience": ["experience", "work experience", "professional experience", "employment", "work history", "internships"],
-    "education": ["education", "academic background", "academics", "qualifications"],
-    "projects": ["projects", "key projects", "academic projects", "personal projects", "technical projects"],
-    "skills": ["skills", "technical skills", "core competencies", "technologies", "tools & technologies", "tools"],
-    "certifications": ["certifications", "licenses", "certificates", "awards & certifications", "achievements", "honors"],
+    "summary": ["summary", "professional summary", "profile", "objective", "career objective", "about me", "executive summary"],
+    "experience": ["experience", "work experience", "professional experience", "employment", "work history", "internships", "internship experience", "relevant experience"],
+    "education": ["education", "academic background", "academics", "qualifications", "academic qualifications"],
+    "projects": ["projects", "key projects", "academic projects", "personal projects", "technical projects", "relevant projects"],
+    "skills": ["skills", "technical skills", "core competencies", "technologies", "tools & technologies", "skills & tools", "core skills", "tools"],
+    "certifications": ["certifications", "licenses", "certificates", "awards & certifications", "achievements", "honors", "licenses & certifications"],
 }
+
+BULLET_PREFIX_RE = re.compile(r'^(?:[-•*●▪▫○◦➢➤✓✔–—]|\d+\.)\s+')
 
 
 class ResumeParserService:
     def extract_text_from_pdf(self, file_bytes: bytes, filename: str = "") -> str:
-        if filename.lower().endswith(".txt"):
+        lower_name = filename.lower()
+
+        if lower_name.endswith(".txt"):
             return file_bytes.decode("utf-8", errors="ignore").strip()
+
+        if lower_name.endswith(".docx") and docx is not None:
+            try:
+                document = docx.Document(io.BytesIO(file_bytes))
+                parts = [p.text for p in document.paragraphs if p.text.strip()]
+                for table in document.tables:
+                    for row in table.rows:
+                        row_txt = " | ".join(cell.text.strip() for cell in row.cells if cell.text.strip())
+                        if row_txt:
+                            parts.append(row_txt)
+                if parts:
+                    return "\n".join(parts).strip()
+            except Exception:
+                pass
 
         text = ""
         if fitz is not None:
@@ -69,7 +92,8 @@ class ResumeParserService:
                 "categorized_skills": {},
                 "certifications": [],
                 "years_of_experience": 0.0,
-                "raw_text_length": 0
+                "raw_text_length": 0,
+                "raw_text_preview": ""
             }
 
         sections = self._segment_sections(text)
@@ -93,8 +117,15 @@ class ResumeParserService:
             "categorized_skills": categorized_skills,
             "certifications": certifications,
             "years_of_experience": years_of_experience,
-            "raw_text_length": len(text)
+            "raw_text_length": len(text),
+            "raw_text_preview": text[:4000]
         }
+
+    def _is_bullet(self, line: str) -> bool:
+        return bool(BULLET_PREFIX_RE.match(line))
+
+    def _strip_bullet(self, line: str) -> str:
+        return BULLET_PREFIX_RE.sub("", line).strip()
 
     def _segment_sections(self, text: str) -> Dict[str, List[str]]:
         sections: Dict[str, List[str]] = {"header": []}
@@ -106,33 +137,38 @@ class ResumeParserService:
                 continue
 
             matched_sec = None
-            # Check inline "Section: content" or standalone header
-            clean_check = re.sub(r'[:\-_|]+$', '', line).strip().lower()
-            for sec_name, aliases in SECTION_HEADERS.items():
-                if clean_check in aliases:
-                    matched_sec = sec_name
-                    break
-                # Handle inline "Skills: SQL, Python, ..." or "Education: B.Tech..."
-                for alias in aliases:
-                    if line.lower().startswith(f"{alias}:"):
+            if not self._is_bullet(line):
+                clean_check = re.sub(r'[:\-_|•]+$', '', line).strip().lower()
+                # Check exact header match
+                for sec_name, aliases in SECTION_HEADERS.items():
+                    if clean_check in aliases:
                         matched_sec = sec_name
-                        remainder = line[len(alias) + 1:].strip()
-                        if sec_name not in sections:
-                            sections[sec_name] = []
-                        if remainder:
-                            sections[sec_name].append(remainder)
                         break
-                if matched_sec:
-                    break
+                    # Check inline "Skills: SQL, Python..." or "Education: B.Tech..."
+                    for alias in aliases:
+                        if line.lower().startswith(f"{alias}:"):
+                            matched_sec = sec_name
+                            remainder = line[len(alias) + 1:].strip()
+                            sections.setdefault(sec_name, [])
+                            if remainder:
+                                sections[sec_name].append(remainder)
+                            break
+                    if matched_sec:
+                        break
+
+                # Also check short uppercase/title standalone headers like "WORK EXPERIENCE" or "TECHNICAL SKILLS & TOOLS"
+                if not matched_sec and len(clean_check.split()) <= 5 and len(clean_check) <= 40:
+                    for sec_name, aliases in SECTION_HEADERS.items():
+                        if any(clean_check == a or clean_check.startswith(a + " ") or clean_check.endswith(" " + a) for a in aliases):
+                            matched_sec = sec_name
+                            break
 
             if matched_sec:
                 current_section = matched_sec
-                if current_section not in sections:
-                    sections[current_section] = []
+                sections.setdefault(current_section, [])
                 continue
 
-            if current_section not in sections:
-                sections[current_section] = []
+            sections.setdefault(current_section, [])
             sections[current_section].append(line)
 
         return sections
@@ -140,15 +176,21 @@ class ResumeParserService:
     def _extract_personal_info(self, text: str) -> Dict[str, str]:
         lines = [l.strip() for l in text.split("\n") if l.strip()]
         name = "Candidate"
-        for line in lines[:5]:
+        for line in lines[:6]:
             if "@" in line or "http" in line.lower() or "linkedin" in line.lower() or "github" in line.lower():
                 continue
-            if any(char.isdigit() for char in line) or len(line) > 50:
+            if any(char.isdigit() for char in line) or len(line) > 55:
                 continue
-            if any(h in line.lower() for h in ["resume", "curriculum vitae", "summary", "skills", "experience", "education"]):
+            if any(h in line.lower() for h in ["resume", "curriculum vitae", "summary", "skills", "experience", "education", "projects", "certifications"]):
                 continue
-            name = line
-            break
+            # Handle "Name | Title"
+            candidate = line.split("|")[0].split("•")[0].strip()
+            if 2 <= len(candidate.split()) <= 4:
+                name = candidate
+                break
+            elif len(candidate) > 1:
+                name = candidate
+                break
 
         email_match = re.search(r'[\w\.-]+@[\w\.-]+\.\w+', text)
         email = email_match.group(0) if email_match else ""
@@ -163,8 +205,8 @@ class ResumeParserService:
         github = github_match.group(0) if github_match else ""
 
         location = ""
-        for line in lines[:10]:
-            loc_match = re.search(r'\b(India|USA|United States|UK|Canada|Remote|Bangalore|Bengaluru|Mumbai|Delhi|NCR|Gurgaon|Noida|Hyderabad|Pune|Chennai|California|New York|Austin|Seattle)\b', line, re.IGNORECASE)
+        for line in lines[:12]:
+            loc_match = re.search(r'\b(India|USA|United States|UK|Canada|Remote|Bangalore|Bengaluru|Mumbai|Delhi|NCR|Gurgaon|Gurugram|Noida|Hyderabad|Pune|Chennai|Kolkata|Chandigarh|California|New York|Austin|Seattle|London)\b', line, re.IGNORECASE)
             if loc_match:
                 location = loc_match.group(0)
                 break
@@ -180,18 +222,22 @@ class ResumeParserService:
 
     def _extract_education(self, sec_lines: List[str], full_text: str) -> List[Dict[str, str]]:
         education = []
-        degrees = ["Ph.D", "PhD", "M.Tech", "M.Sc", "M.S.", "Master", "MBA", "M.C.A", "B.Tech", "B.E.", "B.Sc", "B.S.", "Bachelor", "B.C.A", "B.Com", "Diploma"]
+        degrees = ["Ph.D", "PhD", "M.Tech", "M.Sc", "M.S.", "Master", "MBA", "M.C.A", "MCA", "B.Tech", "B.E.", "B.Sc", "B.S.", "Bachelor", "B.C.A", "BCA", "B.Com", "Diploma", "High School", "12th", "10th"]
         source_lines = sec_lines if sec_lines else [l.strip() for l in full_text.split("\n") if l.strip()]
 
-        for line in source_lines:
-            matched_deg = next((d for d in degrees if re.search(r'\b' + re.escape(d), line, re.IGNORECASE)), None)
+        for idx, line in enumerate(source_lines):
+            matched_deg = next((d for d in degrees if re.search(r'\b' + re.escape(d) + r'\b', line, re.IGNORECASE)), None)
             if matched_deg:
                 date_match = re.search(r'(20\d{2}\s*[-–]\s*(?:20\d{2}|Present)|20\d{2})', line, re.IGNORECASE)
+                # Look at next line if institution/cgpa is split across two lines in PDF
+                combined = line
+                if idx + 1 < len(source_lines) and not any(re.search(r'\b' + re.escape(d) + r'\b', source_lines[idx + 1], re.IGNORECASE) for d in degrees):
+                    combined = f"{line} {source_lines[idx + 1]}"
                 education.append({
-                    "degree": line if len(line) < 90 else matched_deg,
-                    "institution": self._extract_institution(line),
+                    "degree": line if len(line) < 100 else matched_deg,
+                    "institution": self._extract_institution(combined),
                     "dates": date_match.group(0) if date_match else "Completed",
-                    "cgpa": self._extract_cgpa(line)
+                    "cgpa": self._extract_cgpa(combined)
                 })
 
         if not education and sec_lines:
@@ -204,10 +250,10 @@ class ResumeParserService:
         return education
 
     def _extract_institution(self, line: str) -> str:
-        from_match = re.search(r'(?:from|at|,|\|)\s*([A-Za-z0-9\s.&]+?(?:University|Institute|College|IIT|NIT|IIIT|IISc|School))', line, re.IGNORECASE)
+        from_match = re.search(r'(?:from|at|,|\|)\s*([A-Za-z0-9\s.&-]+?(?:University|Institute|College|IIT|NIT|IIIT|IISc|School))', line, re.IGNORECASE)
         if from_match:
             return from_match.group(1).strip()
-        return line
+        return line[:100]
 
     def _extract_cgpa(self, line: str) -> str:
         cgpa_match = re.search(r'(\d+(?:\.\d+)?\s*(?:/|out of)\s*(?:10|4(?:\.0)?|100)|(?:\d+\.\d+)\s*(?:CGPA|GPA)|(?:CGPA|GPA)[:\s]*\d+(?:\.\d+)?)', line, re.IGNORECASE)
@@ -220,7 +266,11 @@ class ResumeParserService:
 
     def _extract_experience(self, sec_lines: List[str], full_text: str) -> List[Dict[str, Any]]:
         experience = []
-        exp_keywords = ["analyst", "engineer", "developer", "scientist", "intern", "architect", "lead", "associate", "manager", "consultant", "specialist"]
+        exp_keywords = [
+            "analyst", "engineer", "developer", "scientist", "intern", "trainee",
+            "architect", "lead", "associate", "manager", "consultant", "specialist",
+            "assistant", "coordinator", "executive", "fellow", "freelance"
+        ]
         edu_exclusions = ["b.tech", "b.e.", "b.sc", "m.tech", "bachelor", "master", "university", "cgpa", "certified", "certification"]
 
         lines = sec_lines if sec_lines else [l.strip() for l in full_text.split("\n") if l.strip()]
@@ -228,7 +278,7 @@ class ResumeParserService:
 
         for line in lines:
             line_l = line.lower()
-            is_bullet = line.startswith(("-", "•", "*"))
+            is_bullet = self._is_bullet(line)
             has_role_kw = any(re.search(r'\b' + kw + r'\b', line_l) for kw in exp_keywords)
             has_edu_noise = any(ek in line_l for ek in edu_exclusions)
 
@@ -236,9 +286,13 @@ class ResumeParserService:
                 if current_exp:
                     experience.append(current_exp)
 
-                duration_match = re.search(r'(\d+(?:\.\d+)?\+?\s*Years?|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s*20\d{2}\s*[-–]\s*(?:Present|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s*20\d{2}|20\d{2})|20\d{2}\s*[-–]\s*(?:Present|20\d{2}))', line, re.IGNORECASE)
-                company_match = re.search(r'(?:\bat\b|\||@)\s*([A-Za-z0-9\s.&,-]+?)(?:\(|\||$)', line)
-                role_part = re.split(r'(?:\bat\b|\||@|\()', line)[0].strip(" -–|,")
+                duration_match = re.search(
+                    r'(\d+(?:\.\d+)?\+?\s*(?:Years?|Months?)|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s*20\d{2}\s*[-–—]\s*(?:Present|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s*20\d{2}|20\d{2})|20\d{2}\s*[-–—]\s*(?:Present|20\d{2}))',
+                    line,
+                    re.IGNORECASE
+                )
+                company_match = re.search(r'(?:\bat\b|\||@|—)\s*([A-Za-z0-9\s.&,-]+?)(?:\(|\||$)', line)
+                role_part = re.split(r'(?:\bat\b|\||@|\(|—)', line)[0].strip(" -–|,")
 
                 current_exp = {
                     "role": role_part or line,
@@ -247,17 +301,25 @@ class ResumeParserService:
                     "location": "Remote / On-site",
                     "highlights": []
                 }
-                # If the line also contains sentences after role/duration (e.g. "Data Analyst at Corp (2 Years). Built SQL...")
                 sentences = re.split(r'\.\s+', line)
                 if len(sentences) > 1:
                     for sent in sentences[1:]:
                         s_clean = sent.strip().rstrip(".")
                         if len(s_clean) > 12:
                             current_exp["highlights"].append(s_clean)
-            elif current_exp and (is_bullet or len(line) > 20):
-                bullet = line.lstrip("-•* ").strip()
+            elif current_exp and (is_bullet or len(line) > 18):
+                bullet = self._strip_bullet(line)
                 if bullet and bullet not in current_exp["highlights"]:
                     current_exp["highlights"].append(bullet)
+            elif sec_lines and not current_exp and not is_bullet and len(line) < 90:
+                # In explicit Experience section, treat company/date line as fallback role header
+                current_exp = {
+                    "role": line,
+                    "company": "Organization",
+                    "duration": "Experience listed",
+                    "location": "Remote / On-site",
+                    "highlights": []
+                }
 
         if current_exp:
             experience.append(current_exp)
@@ -268,7 +330,6 @@ class ResumeParserService:
         projects = []
         lines = sec_lines
         if not lines:
-            # Scan lines after "Projects:" if section segmentation didn't capture it
             capture = False
             lines = []
             for raw_line in full_text.split("\n"):
@@ -286,9 +347,16 @@ class ResumeParserService:
 
         current_proj = None
         for line in lines:
-            is_bullet = line.startswith(("-", "•", "*"))
-            if not is_bullet and len(line) < 110 and not current_proj:
-                parts = re.split(r'[:\-–]\s+', line, maxsplit=1)
+            is_bullet = self._is_bullet(line)
+            looks_like_title = (
+                not is_bullet
+                and len(line) < 120
+                and (":" in line or "|" in line or "–" in line or "—" in line or not current_proj or len(line.split()) <= 10)
+            )
+            if looks_like_title:
+                if current_proj:
+                    projects.append(current_proj)
+                parts = re.split(r'(?::|\||–|—)\s*', line, maxsplit=1)
                 title = parts[0].strip()
                 desc = parts[1].strip() if len(parts) > 1 else line
                 current_proj = {
@@ -297,17 +365,8 @@ class ResumeParserService:
                     "description": desc,
                     "highlights": []
                 }
-            elif not is_bullet and len(line) < 90 and current_proj and (":" in line or "–" in line or len(current_proj["highlights"]) > 0):
-                projects.append(current_proj)
-                parts = re.split(r'[:\-–]\s+', line, maxsplit=1)
-                current_proj = {
-                    "title": parts[0].strip(),
-                    "technologies": skill_extractor.extract_skills_from_text(line),
-                    "description": parts[1].strip() if len(parts) > 1 else line,
-                    "highlights": []
-                }
             elif current_proj:
-                clean_b = line.lstrip("-•* ").strip()
+                clean_b = self._strip_bullet(line)
                 if clean_b:
                     current_proj["highlights"].append(clean_b)
                     if current_proj["description"] == current_proj["title"]:
@@ -322,14 +381,14 @@ class ResumeParserService:
 
     def _extract_certifications(self, sec_lines: List[str], full_text: str) -> List[str]:
         if sec_lines:
-            return [l.lstrip("-•* ").strip() for l in sec_lines if len(l.strip()) > 3][:8]
+            return [self._strip_bullet(l) for l in sec_lines if len(l.strip()) > 3][:8]
 
         certs = []
         cert_kw = ["certified", "certification", "certificate", "google data analytics", "microsoft certified", "pl-300", "tableau desktop specialist", "aws certified", "coursera", "udemy", "specialization"]
         for line in full_text.split("\n"):
             line_s = line.strip()
             if any(c in line_s.lower() for c in cert_kw) and len(line_s) < 120:
-                clean = line_s.lstrip("-•* ").strip()
+                clean = self._strip_bullet(line_s)
                 if clean not in certs:
                     certs.append(clean)
         return certs[:8]
@@ -352,6 +411,9 @@ class ResumeParserService:
                 total += max(0.5, int(yr_nums[1]) - int(yr_nums[0]))
             elif "present" in dur.lower() and len(yr_nums) == 1:
                 total += max(1.0, 2026 - int(yr_nums[0]))
+            elif "month" in dur.lower():
+                m = re.search(r'(\d+)\s*month', dur, re.IGNORECASE)
+                total += round(int(m.group(1)) / 12.0, 1) if m else 0.5
             else:
                 total += 1.0
         return round(total, 1) if experience else 0.0

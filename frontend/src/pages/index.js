@@ -26,18 +26,18 @@ export default function LandingPage() {
 
           <div className="mt-10 flex flex-wrap justify-center items-center gap-4">
             <Link
-              href="/dashboard"
+              href="/resume"
               className="px-8 py-3.5 rounded-xl font-bold bg-gradient-to-r from-indigo-500 via-purple-600 to-pink-500 text-white shadow-lg hover:shadow-indigo-500/25 hover:scale-[1.02] transition flex items-center space-x-2"
             >
-              <span>Launch Intelligence Dashboard</span>
+              <span>Upload Your Resume</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
-              href="/resume"
+              href="/dashboard"
               className="px-6 py-3.5 rounded-xl font-semibold bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800 transition flex items-center space-x-2"
             >
               <Database className="w-4 h-4 text-emerald-400" />
-              <span>Analyze Resume & Skills</span>
+              <span>Open Dashboard</span>
             </Link>
             <Link
               href="/evaluation"

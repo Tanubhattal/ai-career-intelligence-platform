@@ -1,8 +1,36 @@
+import io
 import uuid
+import docx
 from fastapi.testclient import TestClient
 from app.main import app
 
 client = TestClient(app)
+
+
+def test_docx_resume_upload_and_delete():
+    doc = docx.Document()
+    doc.add_paragraph("Tanu Bhattal")
+    doc.add_paragraph("tanu@example.com")
+    doc.add_paragraph("Skills: SQL, Power BI, Tableau, Microsoft Excel, Python, Pandas, A/B Testing")
+    doc.add_paragraph("Experience:")
+    doc.add_paragraph("Data Analyst at MetricLabs (2 Years)")
+    doc.add_paragraph("• Built automated Power BI KPI dashboards and SQL ETL pipelines.")
+    buf = io.BytesIO()
+    doc.save(buf)
+    buf.seek(0)
+
+    up = client.post(
+        "/api/v1/resumes/upload",
+        files={"file": ("Real_User_Resume.docx", buf.getvalue(), "application/vnd.openxmlformats-officedocument.wordprocessingml.document")}
+    )
+    assert up.status_code == 200
+    data = up.json()
+    assert "sql" in data["parsed_skills"]
+    assert "power bi" in data["parsed_skills"]
+    assert data["structured_data"]["raw_text_length"] > 50
+
+    delete_res = client.delete(f"/api/v1/resumes/{data['id']}")
+    assert delete_res.status_code == 200
 
 
 def test_health_and_seeded_data():
@@ -118,5 +146,6 @@ def test_end_to_end_data_analyst_workflow():
 if __name__ == "__main__":
     test_health_and_seeded_data()
     test_auth_register_and_login()
+    test_docx_resume_upload_and_delete()
     test_end_to_end_data_analyst_workflow()
     print("All E2E API tests PASSED!")

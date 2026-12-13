@@ -29,18 +29,21 @@ def test_resume_parser_structure():
     B.Tech in Computer Science (8.9 CGPA)
     Experience:
     Data Analyst at InsightPulse Analytics (2 Years)
-    - Built SQL queries, Power BI dashboards, and Excel reports.
+    ● Built SQL queries, Power BI dashboards, and Excel reports.
+    ▪ Collaborated with senior data analysts on cohort metrics.
     Projects:
     Customer Churn Dashboard: Analyzed churn using Python, Pandas, SQL, and Tableau.
     Skills:
-    SQL, Power BI, Tableau, Excel, Python, Pandas, Statistics
+    SQL, Power BI, Tableau, Excel, Python, Pandas, Statistics, Jupyter, Agile
     """
     parsed = resume_parser.parse_resume_text(sample_text)
     assert parsed["personal_info"]["email"] == "analyst@example.com"
     assert "sql" in parsed["skills"]
     assert "power bi" in parsed["skills"]
+    assert "jupyter" in parsed["skills"]
     assert "Data Analytics & BI" in parsed["categorized_skills"]
-    assert len(parsed["experience"]) >= 1
+    assert len(parsed["experience"]) == 1
+    assert len(parsed["experience"][0]["highlights"]) == 2
     assert len(parsed["education"]) >= 1
     assert len(parsed["projects"]) >= 1
 

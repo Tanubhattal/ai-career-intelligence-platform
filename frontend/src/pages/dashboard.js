@@ -25,10 +25,34 @@ const CATEGORY_COLORS = {
 export default function Dashboard() {
   const router = useRouter();
   const [loading, setLoading] = useState(true);
+  const [resumesList, setResumesList] = useState([]);
   const [activeResume, setActiveResume] = useState(null);
   const [matchResult, setMatchResult] = useState(null);
   const [recommendations, setRecommendations] = useState([]);
   const [categoryStats, setCategoryStats] = useState([]);
+
+  const loadForResume = async (selectedResume, jobId) => {
+    setActiveResume(selectedResume);
+    if (typeof window !== 'undefined' && selectedResume) {
+      localStorage.setItem('active_resume', JSON.stringify(selectedResume));
+      localStorage.setItem('active_resume_id', String(selectedResume.id));
+    }
+    const [matchRes, recRes] = await Promise.all([
+      api.post('/match/analyze', { resume_id: selectedResume.id, job_id: jobId }),
+      api.get(`/match/recommendations/${selectedResume.id}`)
+    ]);
+    setMatchResult(matchRes.data);
+    setRecommendations(recRes.data || []);
+
+    const catMap = selectedResume?.structured_data?.categorized_skills || {};
+    const chartRows = Object.entries(catMap).map(([category, skills]) => ({
+      category: category.replace('Data Analytics & BI', 'Data Analytics').replace('Software Engineering', 'Software Eng'),
+      fullCategory: category,
+      count: skills.length,
+      skills
+    }));
+    setCategoryStats(chartRows);
+  };
 
   useEffect(() => {
     async function loadDashboard() {
@@ -39,18 +63,13 @@ export default function Dashboard() {
 
         const resumesRes = await api.get('/resumes/');
         const resumes = resumesRes.data || [];
+        setResumesList(resumes);
         let selectedResume = resumes.find((r) => r.id === resumeId) || resumes[0];
 
         if (!selectedResume) {
           const sampleRes = await api.post('/resumes/sample/1');
           selectedResume = sampleRes.data;
-        }
-
-        setActiveResume(selectedResume);
-        if (typeof window !== 'undefined' && selectedResume) {
-          localStorage.setItem('active_resume', JSON.stringify(selectedResume));
-          localStorage.setItem('active_resume_id', String(selectedResume.id));
-          resumeId = selectedResume.id;
+          setResumesList([selectedResume]);
         }
 
         if (!jobId) {
@@ -66,22 +85,7 @@ export default function Dashboard() {
           }
         }
 
-        const [matchRes, recRes] = await Promise.all([
-          api.post('/match/analyze', { resume_id: resumeId, job_id: jobId }),
-          api.get(`/match/recommendations/${resumeId}`)
-        ]);
-
-        setMatchResult(matchRes.data);
-        setRecommendations(recRes.data || []);
-
-        const catMap = selectedResume?.structured_data?.categorized_skills || {};
-        const chartRows = Object.entries(catMap).map(([category, skills]) => ({
-          category: category.replace('Data Analytics & BI', 'Data Analytics').replace('Software Engineering', 'Software Eng'),
-          fullCategory: category,
-          count: skills.length,
-          skills
-        }));
-        setCategoryStats(chartRows);
+        await loadForResume(selectedResume, jobId);
       } catch (err) {
         console.error('Dashboard load error:', err);
       } finally {
@@ -91,6 +95,19 @@ export default function Dashboard() {
 
     loadDashboard();
   }, []);
+
+  const handleResumeSwitch = async (e) => {
+    const newId = Number(e.target.value);
+    const found = resumesList.find((r) => r.id === newId);
+    if (!found) return;
+    setLoading(true);
+    try {
+      const jobId = typeof window !== 'undefined' ? (Number(localStorage.getItem('active_job_id')) || 1) : 1;
+      await loadForResume(found, jobId);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSelectJob = (rec) => {
     if (typeof window !== 'undefined') {
@@ -123,10 +140,23 @@ export default function Dashboard() {
             Live Data Analyst & AI/ML skill analytics, ATS readiness, and deterministic job match scoring
           </p>
         </div>
-        <div className="mt-4 md:mt-0 flex flex-wrap gap-3">
+        <div className="mt-4 md:mt-0 flex flex-wrap items-center gap-3">
+          {resumesList.length > 0 && (
+            <select
+              value={activeResume?.id || ''}
+              onChange={handleResumeSwitch}
+              className="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-200"
+            >
+              {resumesList.map((r) => (
+                <option key={r.id} value={r.id}>
+                  #{r.id} {r.filename}
+                </option>
+              ))}
+            </select>
+          )}
           <Link href="/resume" className="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-medium text-sm transition flex items-center space-x-1.5 border border-slate-700">
             <Briefcase className="w-4 h-4 text-indigo-400" />
-            <span>Upload / Switch Resume</span>
+            <span>Upload My Resume</span>
           </Link>
           <Link href="/match" className="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition flex items-center space-x-1.5 shadow-md">
             <Award className="w-4 h-4" />
