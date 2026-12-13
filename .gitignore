@@ -14,7 +14,8 @@ app/__pycache__/
 # Database & Storage
 *.db
 *.sqlite
-backend/mindseren.db
+backend/uploads/
+uploads/
 
 # Environment variables
 .env

@@ -1,59 +1,53 @@
-# MindSeren AI – System Architecture
-
-## Architectural Blueprint
+# AI Career Intelligence Platform – System Architecture
 
 ```mermaid
 graph TD
-    Client[Next.js 14 React Frontend / Tailwind Glassmorphic UI]
-    
-    subgraph "API Gateway (FastAPI)"
-        AuthRouter[Auth & Security Router]
-        MoodRouter[AI Mood Detection Router]
-        JournalRouter[AI Journal & NLP Router]
-        TherapistRouter[Sereni AI Therapist Router]
-        RecEngineRouter[Personalized Wellness Engine Router]
-        GamifyRouter[Gamification & XP Router]
-        AdminRouter[Admin Portal Router]
+    Client[Next.js 14 React Dashboard & Recharts UI]
+
+    subgraph "API Gateway (FastAPI + Pydantic v2)"
+        AuthRouter[Auth & JWT Router]
+        ResumeRouter[Resume Parser & PDF Router]
+        JobRouter[Job Description Analyzer Router]
+        MatchRouter[6-Factor Hybrid Match & Recommendations]
+        SkillsRouter[Skill Taxonomy & Gap Roadmap]
+        ImproveRouter[LLM Resume Optimization Router]
+        ChatRouter[RAG Career Assistant Router]
+        EvalRouter[ML & RAG Evaluation Telemetry]
     end
 
-    subgraph "AI & ML Subsystem"
-        EmotionAnalyzer[NLP Emotion & Stress Classifier]
-        NLPExtractor[Keyword & Habit Pattern Engine]
-        RecEngine[Dynamic Recommendation Matrix]
-        TherapistLLM[Empathetic LLM with Crisis Protocols]
+    subgraph "AI, ML & Data Analytics Engine"
+        Parser[PyMuPDF / pdfplumber Section Extractor]
+        SkillEngine[75+ Canonical Skill Normalizer]
+        Embedder[Sentence-Transformers: all-MiniLM-L6-v2]
+        Matcher[Deterministic 6-Factor Hybrid Scorer]
+        MLModel[scikit-learn RandomForestClassifier]
+        LLM[LLM Provider: Gemini / OpenAI / Local Grounded Synthesizer]
+        RAG[Vector Store + Cited Context Retriever]
+        Guardrails[Responsible AI Bias Scrubbing & Prompt Guard]
     end
 
-    subgraph "Data Storage"
-        DB[(PostgreSQL / SQLite Database)]
-        AudioStorage[(Cloudinary / Local Audio Synthesizer)]
+    subgraph "Storage"
+        DB[(PostgreSQL + pgvector / SQLite)]
+        Artifacts[ML Artifacts: ml/models/career_match_model.joblib]
     end
 
-    Client -->|HTTP REST / WebSockets / JWT| API Router Hub
-    API Router Hub --> AuthRouter
-    API Router Hub --> MoodRouter
-    API Router Hub --> JournalRouter
-    API Router Hub --> TherapistRouter
-    API Router Hub --> RecEngineRouter
-    API Router Hub --> GamifyRouter
-    API Router Hub --> AdminRouter
+    Client <-->|REST / JSON / JWT| AuthRouter
+    Client <--> ResumeRouter
+    Client <--> JobRouter
+    Client <--> MatchRouter
+    Client <--> SkillsRouter
+    Client <--> ImproveRouter
+    Client <--> ChatRouter
+    Client <--> EvalRouter
 
-    MoodRouter --> EmotionAnalyzer
-    JournalRouter --> NLPExtractor
-    RecEngineRouter --> RecEngine
-    TherapistRouter --> TherapistLLM
-
-    AuthRouter --> DB
-    MoodRouter --> DB
-    JournalRouter --> DB
-    TherapistRouter --> DB
-    RecEngineRouter --> DB
-    GamifyRouter --> DB
-    AdminRouter --> DB
-
-    Client -->|Web Audio API Ambient Synthesis| AudioStorage
+    ResumeRouter --> Guardrails --> Parser --> SkillEngine
+    JobRouter --> SkillEngine
+    MatchRouter --> Matcher --> Embedder
+    MatchRouter --> MLModel --> Artifacts
+    ImproveRouter --> LLM
+    ChatRouter --> Guardrails --> RAG --> LLM
+    ResumeRouter --> DB
+    JobRouter --> DB
+    MatchRouter --> DB
+    ChatRouter --> DB
 ```
-
-## Security & Data Protection
-- **Authentication**: JWT token with HS256 encryption.
-- **Safety Protocol**: Crisis keyword interceptor with immediate helpline referral.
-- **Strict Guardrails**: Non-medical diagnosis disclosure notice automatically appended.

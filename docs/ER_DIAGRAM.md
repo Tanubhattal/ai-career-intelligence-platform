@@ -1,104 +1,74 @@
-# MindSeren AI – Entity Relationship (ER) Diagram
+# AI Career Intelligence Platform – Entity Relationship Diagram
 
 ```mermaid
 erDiagram
-    USERS ||--o{ JOURNAL_ENTRIES : writes
-    USERS ||--o{ MOOD_LOGS : tracks
-    USERS ||--o{ RECOMMENDATIONS : receives
-    USERS ||--o| ACHIEVEMENTS : earns
-    USERS ||--o{ CHAT_HISTORY : interacts
-    USERS ||--o{ NOTIFICATIONS : receives
-    USERS ||--o{ REPORTS : generates
-    USERS ||--o{ MEDITATION_HISTORY : listens
+    USERS ||--o{ RESUMES : uploads
+    USERS ||--o{ MATCH_ANALYSES : runs
+    USERS ||--o{ CHAT_SESSIONS : starts
+    RESUMES ||--o{ MATCH_ANALYSES : evaluated_in
+    JOB_DESCRIPTIONS ||--o{ MATCH_ANALYSES : target_of
+    RAG_DOCUMENTS ||--o{ DOCUMENT_CHUNKS : splits_into
+    CHAT_SESSIONS ||--o{ CHAT_MESSAGES : contains
 
     USERS {
         int id PK
         string email
         string hashed_password
         string full_name
-        int age
-        string gender
-        string occupation
-        float sleep_hours
-        int stress_level
-        float working_hours
-        string exercise_frequency
-        string lifestyle
-        json mental_health_goals
-        string preferred_meditation_time
+        string role
+        boolean is_active
     }
 
-    JOURNAL_ENTRIES {
+    RESUMES {
+        int id PK
+        int user_id FK
+        string filename
+        text raw_text
+        json structured_data
+        json parsed_skills
+    }
+
+    JOB_DESCRIPTIONS {
+        int id PK
+        string title
+        string company
+        text description_text
+        json required_skills
+        json preferred_skills
+        float experience_years
+        json structured_data
+    }
+
+    MATCH_ANALYSES {
+        int id PK
+        int user_id FK
+        int resume_id FK
+        int job_id FK
+        float overall_score
+        float skill_score
+        float semantic_score
+        float experience_score
+        float education_score
+        float keyword_score
+        float project_score
+        float ats_score
+        json matching_skills
+        json missing_skills
+        json explanation_json
+    }
+
+    CHAT_SESSIONS {
         int id PK
         int user_id FK
         string title
+    }
+
+    CHAT_MESSAGES {
+        int id PK
+        int session_id FK
+        string role
         text content
-        float sentiment_score
-        string dominant_emotion
-        json keywords
-        text ai_summary
-        float stress_score
-        string burnout_risk
-        float depression_risk_index
-        string anxiety_level
-        json positive_habits
-        json negative_patterns
-    }
-
-    MOOD_LOGS {
-        int id PK
-        int user_id FK
-        int mood_rating
-        json emotions
-        json triggers
-        float sentiment_score
-        float stress_score
-        string burnout_risk
-        float wellness_score
-    }
-
-    RECOMMENDATIONS {
-        int id PK
-        int user_id FK
-        json meditation_plan
-        json breathing_exercise
-        json music_recommendations
-        json daily_routine
-        json focus_exercise
-        json sleep_improvement_plan
-        json hydration_reminder
-        json digital_detox_plan
-        json mindfulness_activities
-        json yoga_recommendations
-    }
-
-    ACHIEVEMENTS {
-        int id PK
-        int user_id FK
-        int xp_points
-        int level
-        int current_streak
-        int mindfulness_minutes
-        json unlocked_badges
-        json active_challenges
-    }
-
-    CHAT_HISTORY {
-        int id PK
-        int user_id FK
-        string sender
-        text message
-        string sentiment_detected
-        string suggested_action
-        string crisis_flag
-    }
-
-    MEDITATION_TRACKS {
-        int id PK
-        string title
-        string category
-        int duration_minutes
-        string ambient_type
-        string instructor
+        json citations
+        float retrieval_score
     }
 ```

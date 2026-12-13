@@ -1,27 +1,45 @@
-version: '3.8'
-
 services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: career_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword2026
+      POSTGRES_DB: career_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
   backend:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: career_backend
+    restart: always
     ports:
       - "8000:8000"
     environment:
-      - SECRET_KEY=mindseren_super_secret_jwt_key_2026_production_secure_777
-      - DATABASE_URL=sqlite:///./mindseren.db
-    volumes:
-      - ./backend:/app
-    restart: always
+      - DATABASE_URL=postgresql://postgres:postgrespassword2026@postgres:5432/career_db
+      - SECRET_KEY=ai_career_intelligence_secret_key_2026_super_secure_999
+      - LLM_PROVIDER=local
+      - EMBEDDING_MODEL=all-MiniLM-L6-v2
+    depends_on:
+      - postgres
 
   frontend:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+    container_name: career_frontend
+    restart: always
     ports:
       - "3000:3000"
     environment:
       - NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
     depends_on:
       - backend
-    restart: always
+
+volumes:
+  postgres_data:

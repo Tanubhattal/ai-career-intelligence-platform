@@ -1,170 +1,120 @@
-import { useState } from 'react';
-import Head from 'next/head';
-import { useRouter } from 'next/router';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { Sparkles, Mail, Lock, User, ArrowRight, ShieldCheck } from 'lucide-react';
-import { useAppStore } from '../store/state';
-import { apiClient } from '../utils/api';
+import { useRouter } from 'next/router';
+import { Cpu, User, Lock, ArrowRight, Loader2, Sparkles } from 'lucide-react';
+import api from '../utils/api';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { loginUser } = useAppStore();
-  const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [fullName, setFullName] = useState('');
   const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
+  const [error, setError] = useState('');
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const performLogin = async (loginEmail, loginPassword) => {
     setLoading(true);
-    setErrorMsg('');
-
-    const endpoint = isSignUp ? '/auth/register' : '/auth/login';
-    const payload = isSignUp ? { email, password, full_name: fullName } : { email, password };
-
+    setError('');
     try {
-      const res = await apiClient.post(endpoint, payload);
-      loginUser(res.data.user, res.data.access_token);
-      router.push('/dashboard');
+      const res = await api.post('/auth/login', {
+        email: loginEmail,
+        password: loginPassword
+      });
+      if (res.data.access_token) {
+        localStorage.setItem('token', res.data.access_token);
+        if (res.data.user) {
+          localStorage.setItem('user', JSON.stringify(res.data.user));
+        }
+        router.push('/dashboard');
+      }
     } catch (err) {
-      // Fallback for offline demo preview
-      const dummyUser = {
-        id: 1,
-        email: email || "user@mindseren.ai",
-        full_name: fullName || "Alex Johnson",
-        is_active: true,
-        is_admin: false,
-        created_at: new Date().toISOString(),
-        sleep_hours: 7.5,
-        stress_level: 4,
-        working_hours: 8.0,
-        exercise_frequency: "Moderate",
-        lifestyle: "Balanced",
-        preferred_meditation_time: "Morning"
-      };
-      loginUser(dummyUser, "mock_jwt_token_2026");
-      router.push('/dashboard');
+      setError(err.response?.data?.detail || 'Invalid email or password. Please check your credentials.');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleGoogleLogin = async () => {
-    try {
-      const res = await apiClient.post('/auth/google-login?email=alex.google@mindseren.ai');
-      loginUser(res.data.user, res.data.access_token);
-      router.push('/dashboard');
-    } catch (e) {
-      const dummyUser = { id: 2, email: "alex.google@mindseren.ai", full_name: "Alex Google User" };
-      loginUser(dummyUser, "mock_google_jwt");
-      router.push('/dashboard');
-    }
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    await performLogin(email, password);
+  };
+
+  const handleDemoLogin = async () => {
+    await performLogin('analyst@careerintel.ai', 'Analyst@2026');
   };
 
   return (
-    <>
-      <Head>
-        <title>{isSignUp ? 'Sign Up' : 'Sign In'} – MindSeren AI</title>
-      </Head>
-
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <div className="w-full max-w-md glass-panel p-8 rounded-3xl border border-slate-800 space-y-6 shadow-2xl relative">
-          <div className="text-center space-y-2">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-teal-500 to-indigo-600 flex items-center justify-center mx-auto shadow-lg shadow-teal-500/20">
-              <Sparkles className="w-6 h-6 text-white" />
+    <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
+      <div className="max-w-md w-full p-8 rounded-2xl bg-slate-900 border border-slate-800 shadow-xl space-y-6">
+        <div className="text-center">
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 p-0.5 mx-auto flex items-center justify-center mb-3">
+            <div className="w-full h-full bg-slate-900 rounded-[10px] flex items-center justify-center">
+              <Cpu className="w-6 h-6 text-indigo-400" />
             </div>
-            <h2 className="text-xl font-bold text-slate-100">{isSignUp ? 'Create MindSeren Account' : 'Welcome Back to MindSeren'}</h2>
-            <p className="text-xs text-slate-400">Secure JWT Authentication & AI Wellness Engine</p>
+          </div>
+          <h2 className="text-2xl font-bold text-white">Sign In to CareerIntel.AI</h2>
+          <p className="text-xs text-slate-400 mt-1">Enter your credentials or use the demo Data Analyst account</p>
+        </div>
+
+        {error && <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-xs">{error}</div>}
+
+        <form onSubmit={handleLogin} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-slate-400 mb-1">Email Address</label>
+            <div className="relative">
+              <User className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="analyst@careerintel.ai"
+                className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500"
+              />
+            </div>
           </div>
 
-          {errorMsg && (
-            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs text-center">
-              {errorMsg}
+          <div>
+            <label className="block text-xs font-semibold text-slate-400 mb-1">Password</label>
+            <div className="relative">
+              <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="w-full pl-9 pr-3.5 py-2.5 rounded-lg bg-slate-800 border border-slate-700 text-white text-sm focus:outline-none focus:border-indigo-500"
+              />
             </div>
-          )}
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {isSignUp && (
-              <div>
-                <label className="block text-[11px] font-medium text-slate-300 mb-1">Full Name</label>
-                <div className="relative">
-                  <User className="w-4 h-4 text-slate-500 absolute left-3.5 top-3" />
-                  <input
-                    type="text"
-                    required
-                    placeholder="Alex Johnson"
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-slate-100 text-xs focus:outline-none focus:border-teal-500"
-                  />
-                </div>
-              </div>
-            )}
-
-            <div>
-              <label className="block text-[11px] font-medium text-slate-300 mb-1">Email Address</label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-slate-500 absolute left-3.5 top-3" />
-                <input
-                  type="email"
-                  required
-                  placeholder="alex@mindseren.ai"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-slate-100 text-xs focus:outline-none focus:border-teal-500"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-medium text-slate-300 mb-1">Password</label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-3" />
-                <input
-                  type="password"
-                  required
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/80 border border-slate-800 text-slate-100 text-xs focus:outline-none focus:border-teal-500"
-                />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-teal-500 to-indigo-600 hover:from-teal-400 hover:to-indigo-500 text-white font-semibold text-xs shadow-lg shadow-teal-500/20 flex items-center justify-center gap-2 transition-all"
-            >
-              {loading ? 'Processing...' : isSignUp ? 'Create Account' : 'Sign In'} <ArrowRight className="w-4 h-4" />
-            </button>
-          </form>
-
-          <div className="relative flex py-2 items-center">
-            <div className="flex-grow border-t border-slate-800" />
-            <span className="flex-shrink mx-4 text-[10px] text-slate-500 uppercase tracking-widest">Or Continue With</span>
-            <div className="flex-grow border-t border-slate-800" />
           </div>
 
           <button
-            onClick={handleGoogleLogin}
-            className="w-full py-2.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 text-xs font-semibold hover:border-slate-700 flex items-center justify-center gap-2 transition-colors"
+            type="submit"
+            disabled={loading}
+            className="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white font-semibold text-sm shadow-md transition flex items-center justify-center space-x-2"
           >
-            <span className="font-bold text-teal-400">G</span> Sign in with Google
+            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <ArrowRight className="w-4 h-4" />}
+            <span>Sign In to Platform</span>
           </button>
+        </form>
 
-          <div className="text-center">
-            <button
-              onClick={() => setIsSignUp(!isSignUp)}
-              className="text-xs text-teal-300 hover:underline font-medium"
-            >
-              {isSignUp ? 'Already have an account? Sign In' : "Don't have an account? Create one"}
-            </button>
-          </div>
-        </div>
+        <button
+          type="button"
+          onClick={handleDemoLogin}
+          disabled={loading}
+          className="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-indigo-300 font-semibold text-xs border border-slate-700 transition flex items-center justify-center space-x-2"
+        >
+          <Sparkles className="w-4 h-4 text-indigo-400" />
+          <span>Demo Data Analyst Login (analyst@careerintel.ai)</span>
+        </button>
+
+        <p className="text-center text-xs text-slate-400">
+          Don't have an account?{' '}
+          <Link href="/register" className="text-indigo-400 font-semibold hover:underline">
+            Register here
+          </Link>
+        </p>
       </div>
-    </>
+    </div>
   );
 }

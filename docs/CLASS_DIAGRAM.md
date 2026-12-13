@@ -1,64 +1,41 @@
-# MindSeren AI – Class Diagram
+# AI Career Intelligence Platform – Class Diagram
 
 ```mermaid
 classDiagram
-    class User {
-        +int id
-        +string email
-        +string full_name
-        +int age
-        +float sleep_hours
-        +int stress_level
-        +update_profile()
+    class ResumeParserService {
+        +extract_text_from_pdf(file_bytes, filename) str
+        +parse_resume_text(text) Dict
     }
 
-    class EmotionAnalyzer {
-        +analyze_text(text: string) Dict
-        +calculate_stress_score(text: string) float
-        +predict_burnout_risk(score: float) string
+    class SkillExtractorService {
+        +load_taxonomy(path)
+        +normalize_skill(skill) str
+        +extract_skills_from_text(text) List~str~
+        +categorize_skills(skills) Dict
     }
 
-    class NLPExtractor {
-        +extract_keywords(text: string) List
-        +generate_summary(text: string) string
-        +detect_habits_and_patterns(text: string) Dict
+    class JobAnalyzerService {
+        +analyze_job_description(title, description_text, company) Dict
     }
 
-    class RecommendationEngine {
-        +generate_personalized_plan(user: User, stress: float) Dict
+    class HybridMatchingEngineService {
+        +calculate_match(resume_data, job_data, weights) Dict
     }
 
-    class TherapistLLM {
-        +generate_response(message: string, history: List) Dict
-        +check_crisis_keywords(message: string) bool
+    class RAGService {
+        +index_resume(resume_id, resume_data)
+        +index_job(job_id, job_data)
+        +answer_question(question, resume_id, job_id, db) Dict
     }
 
-    class JournalEntry {
-        +int id
-        +string content
-        +float sentiment_score
-        +string dominant_emotion
-        +json keywords
+    class LLMProvider {
+        <<abstract>>
+        +generate_completion(prompt, system_prompt) str
+        +analyze_resume_improvement(resume_data, job_data) Dict
     }
 
-    class MoodLog {
-        +int id
-        +int mood_rating
-        +json emotions
-        +float stress_score
-    }
-
-    class UserAchievement {
-        +int xp_points
-        +int level
-        +int current_streak
-        +add_xp(amount: int)
-    }
-
-    User "1" -- "*" JournalEntry
-    User "1" -- "*" MoodLog
-    User "1" -- "1" UserAchievement
-    JournalEntry ..> EmotionAnalyzer : uses
-    JournalEntry ..> NLPExtractor : uses
-    User ..> RecommendationEngine : receives
+    ResumeParserService --> SkillExtractorService
+    JobAnalyzerService --> SkillExtractorService
+    HybridMatchingEngineService --> SkillExtractorService
+    RAGService --> LLMProvider
 ```

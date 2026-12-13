@@ -1,0 +1,476 @@
+[
+  {
+    "canonical_name": "sql",
+    "category": "Data Analytics & BI",
+    "aliases": ["sql", "structured query language", "tsql", "t-sql", "plsql", "pl/sql", "mysql", "sql server", "ms sql", "window functions", "cte", "sql queries"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "excel",
+    "category": "Data Analytics & BI",
+    "aliases": ["excel", "microsoft excel", "ms excel", "advanced excel", "pivot tables", "vlookup", "xlookup", "excel formulas"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "power bi",
+    "category": "Data Analytics & BI",
+    "aliases": ["power bi", "powerbi", "microsoft power bi", "power bi desktop", "power bi service"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "tableau",
+    "category": "Data Analytics & BI",
+    "aliases": ["tableau", "tableau desktop", "tableau server", "tableau public"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "dax",
+    "category": "Data Analytics & BI",
+    "aliases": ["dax", "data analysis expressions"],
+    "importance_weight": 0.9
+  },
+  {
+    "canonical_name": "power query",
+    "category": "Data Analytics & BI",
+    "aliases": ["power query", "m language", "powerquery"],
+    "importance_weight": 0.9
+  },
+  {
+    "canonical_name": "looker",
+    "category": "Data Analytics & BI",
+    "aliases": ["looker", "looker studio", "google data studio", "data studio"],
+    "importance_weight": 0.9
+  },
+  {
+    "canonical_name": "data visualization",
+    "category": "Data Analytics & BI",
+    "aliases": ["data visualization", "data viz", "dashboarding", "bi dashboards", "kpi dashboards", "interactive dashboards"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "data cleaning",
+    "category": "Data Analytics & BI",
+    "aliases": ["data cleaning", "data wrangling", "data preprocessing", "data munging", "data validation"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "data analysis",
+    "category": "Data Analytics & BI",
+    "aliases": ["data analysis", "data analytics", "exploratory data analysis", "eda", "ad-hoc analysis", "business analysis"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "statistics",
+    "category": "Data Analytics & BI",
+    "aliases": ["statistics", "statistical analysis", "descriptive statistics", "inferential statistics", "probability", "statistical modeling"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "a/b testing",
+    "category": "Data Analytics & BI",
+    "aliases": ["a/b testing", "ab testing", "split testing", "experimentation", "hypothesis testing", "cohort analysis"],
+    "importance_weight": 0.9
+  },
+  {
+    "canonical_name": "kpi reporting",
+    "category": "Data Analytics & BI",
+    "aliases": ["kpi reporting", "kpi tracking", "kpis", "business intelligence", "executive reporting", "metrics reporting"],
+    "importance_weight": 0.9
+  },
+  {
+    "canonical_name": "google analytics",
+    "category": "Data Analytics & BI",
+    "aliases": ["google analytics", "ga4", "web analytics"],
+    "importance_weight": 0.8
+  },
+  {
+    "canonical_name": "forecasting",
+    "category": "Data Analytics & BI",
+    "aliases": ["forecasting", "time series", "time series analysis", "regression analysis", "predictive analytics"],
+    "importance_weight": 0.9
+  },
+  {
+    "canonical_name": "matplotlib",
+    "category": "Data Analytics & BI",
+    "aliases": ["matplotlib", "pyplot"],
+    "importance_weight": 0.85
+  },
+  {
+    "canonical_name": "seaborn",
+    "category": "Data Analytics & BI",
+    "aliases": ["seaborn"],
+    "importance_weight": 0.85
+  },
+  {
+    "canonical_name": "plotly",
+    "category": "Data Analytics & BI",
+    "aliases": ["plotly", "dash"],
+    "importance_weight": 0.85
+  },
+  {
+    "canonical_name": "vba",
+    "category": "Data Analytics & BI",
+    "aliases": ["vba", "excel macros", "macros"],
+    "importance_weight": 0.75
+  },
+  {
+    "canonical_name": "sas",
+    "category": "Data Analytics & BI",
+    "aliases": ["sas", "spss"],
+    "importance_weight": 0.8
+  },
+  {
+    "canonical_name": "python",
+    "category": "Languages",
+    "aliases": ["python", "python3", "py"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "r",
+    "category": "Languages",
+    "aliases": ["r programming", "rstudio", "r-studio"],
+    "importance_weight": 0.9
+  },
+  {
+    "canonical_name": "javascript",
+    "category": "Languages",
+    "aliases": ["javascript", "js", "ecmascript"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "typescript",
+    "category": "Languages",
+    "aliases": ["typescript", "ts"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "java",
+    "category": "Languages",
+    "aliases": ["java", "core java", "java8", "java11", "java17"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "c++",
+    "category": "Languages",
+    "aliases": ["c++", "cpp"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "golang",
+    "category": "Languages",
+    "aliases": ["golang", "go programming"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "rust",
+    "category": "Languages",
+    "aliases": ["rust", "rustlang"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "html/css",
+    "category": "Languages",
+    "aliases": ["html", "css", "html5", "css3", "tailwind", "tailwind css", "bootstrap"],
+    "importance_weight": 0.8
+  },
+  {
+    "canonical_name": "pandas",
+    "category": "Data Engineering",
+    "aliases": ["pandas"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "numpy",
+    "category": "Data Engineering",
+    "aliases": ["numpy"],
+    "importance_weight": 0.95
+  },
+  {
+    "canonical_name": "etl",
+    "category": "Data Engineering",
+    "aliases": ["etl", "elt", "etl pipelines", "data pipelines", "data integration"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "data modeling",
+    "category": "Data Engineering",
+    "aliases": ["data modeling", "star schema", "dimensional modeling", "er modeling", "schema design"],
+    "importance_weight": 0.9
+  },
+  {
+    "canonical_name": "data warehousing",
+    "category": "Data Engineering",
+    "aliases": ["data warehousing", "data warehouse", "olap"],
+    "importance_weight": 0.9
+  },
+  {
+    "canonical_name": "bigquery",
+    "category": "Databases",
+    "aliases": ["bigquery", "google bigquery"],
+    "importance_weight": 0.95
+  },
+  {
+    "canonical_name": "snowflake",
+    "category": "Databases",
+    "aliases": ["snowflake"],
+    "importance_weight": 0.95
+  },
+  {
+    "canonical_name": "redshift",
+    "category": "Databases",
+    "aliases": ["redshift", "amazon redshift", "aws redshift"],
+    "importance_weight": 0.9
+  },
+  {
+    "canonical_name": "dbt",
+    "category": "Data Engineering",
+    "aliases": ["dbt", "data build tool"],
+    "importance_weight": 0.9
+  },
+  {
+    "canonical_name": "apache airflow",
+    "category": "Data Engineering",
+    "aliases": ["airflow", "apache airflow"],
+    "importance_weight": 0.95
+  },
+  {
+    "canonical_name": "apache spark",
+    "category": "Data Engineering",
+    "aliases": ["spark", "pyspark", "apache spark"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "apache kafka",
+    "category": "Data Engineering",
+    "aliases": ["kafka", "apache kafka"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "postgresql",
+    "category": "Databases",
+    "aliases": ["postgresql", "postgres", "pgvector"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "mongodb",
+    "category": "Databases",
+    "aliases": ["mongodb", "mongo"],
+    "importance_weight": 0.9
+  },
+  {
+    "canonical_name": "redis",
+    "category": "Databases",
+    "aliases": ["redis"],
+    "importance_weight": 0.9
+  },
+  {
+    "canonical_name": "elasticsearch",
+    "category": "Databases",
+    "aliases": ["elasticsearch", "elastic"],
+    "importance_weight": 0.9
+  },
+  {
+    "canonical_name": "sqlite",
+    "category": "Databases",
+    "aliases": ["sqlite", "sqlite3"],
+    "importance_weight": 0.7
+  },
+  {
+    "canonical_name": "react",
+    "category": "Frameworks",
+    "aliases": ["react", "reactjs", "react.js"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "next.js",
+    "category": "Frameworks",
+    "aliases": ["next.js", "nextjs"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "vue",
+    "category": "Frameworks",
+    "aliases": ["vue", "vuejs", "vue.js"],
+    "importance_weight": 0.9
+  },
+  {
+    "canonical_name": "angular",
+    "category": "Frameworks",
+    "aliases": ["angular", "angularjs"],
+    "importance_weight": 0.9
+  },
+  {
+    "canonical_name": "fastapi",
+    "category": "Frameworks",
+    "aliases": ["fastapi", "fast api"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "flask",
+    "category": "Frameworks",
+    "aliases": ["flask"],
+    "importance_weight": 0.9
+  },
+  {
+    "canonical_name": "django",
+    "category": "Frameworks",
+    "aliases": ["django", "django rest framework", "drf"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "spring boot",
+    "category": "Frameworks",
+    "aliases": ["spring boot", "springboot"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "node.js",
+    "category": "Frameworks",
+    "aliases": ["node.js", "nodejs"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "express",
+    "category": "Frameworks",
+    "aliases": ["express", "expressjs", "express.js"],
+    "importance_weight": 0.9
+  },
+  {
+    "canonical_name": "docker",
+    "category": "Cloud/DevOps",
+    "aliases": ["docker", "containerization"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "kubernetes",
+    "category": "Cloud/DevOps",
+    "aliases": ["kubernetes", "k8s"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "aws",
+    "category": "Cloud/DevOps",
+    "aliases": ["aws", "amazon web services", "ec2", "s3", "aws lambda", "athena"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "gcp",
+    "category": "Cloud/DevOps",
+    "aliases": ["gcp", "google cloud platform", "google cloud"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "azure",
+    "category": "Cloud/DevOps",
+    "aliases": ["azure", "microsoft azure", "azure data factory", "synapse"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "terraform",
+    "category": "Cloud/DevOps",
+    "aliases": ["terraform", "iac"],
+    "importance_weight": 0.9
+  },
+  {
+    "canonical_name": "git",
+    "category": "Cloud/DevOps",
+    "aliases": ["git", "github", "gitlab"],
+    "importance_weight": 0.9
+  },
+  {
+    "canonical_name": "ci/cd",
+    "category": "Cloud/DevOps",
+    "aliases": ["ci/cd", "cicd", "continuous integration", "github actions", "jenkins"],
+    "importance_weight": 0.9
+  },
+  {
+    "canonical_name": "linux",
+    "category": "Cloud/DevOps",
+    "aliases": ["linux", "bash", "shell scripting", "ubuntu"],
+    "importance_weight": 0.8
+  },
+  {
+    "canonical_name": "scikit-learn",
+    "category": "AI/ML",
+    "aliases": ["scikit-learn", "scikit learn", "sklearn"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "tensorflow",
+    "category": "AI/ML",
+    "aliases": ["tensorflow", "keras"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "pytorch",
+    "category": "AI/ML",
+    "aliases": ["pytorch"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "nlp",
+    "category": "AI/ML",
+    "aliases": ["nlp", "natural language processing", "spacy", "nltk", "transformers", "huggingface"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "computer vision",
+    "category": "AI/ML",
+    "aliases": ["computer vision", "opencv", "yolo"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "deep learning",
+    "category": "AI/ML",
+    "aliases": ["deep learning", "neural networks", "cnn", "rnn", "lstm"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "rag",
+    "category": "AI/ML",
+    "aliases": ["rag", "retrieval augmented generation", "retrieval-augmented generation"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "llms",
+    "category": "AI/ML",
+    "aliases": ["llm", "llms", "large language models", "openai", "gemini", "langchain", "llama-index"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "xgboost",
+    "category": "AI/ML",
+    "aliases": ["xgboost", "xgb"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "problem solving",
+    "category": "Soft Skills",
+    "aliases": ["problem solving", "analytical thinking", "critical thinking", "analytical skills"],
+    "importance_weight": 0.7
+  },
+  {
+    "canonical_name": "communication",
+    "category": "Soft Skills",
+    "aliases": ["communication", "stakeholder management", "storytelling with data", "data storytelling"],
+    "importance_weight": 0.75
+  },
+  {
+    "canonical_name": "teamwork",
+    "category": "Soft Skills",
+    "aliases": ["teamwork", "collaboration", "cross-functional collaboration"],
+    "importance_weight": 0.7
+  },
+  {
+    "canonical_name": "system design",
+    "category": "Software Engineering",
+    "aliases": ["system design", "microservices", "software architecture"],
+    "importance_weight": 1.0
+  },
+  {
+    "canonical_name": "rest apis",
+    "category": "Software Engineering",
+    "aliases": ["rest api", "rest apis", "restful apis", "api design", "graphql"],
+    "importance_weight": 0.9
+  }
+]

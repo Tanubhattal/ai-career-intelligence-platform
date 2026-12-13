@@ -1,54 +1,37 @@
-# MindSeren AI – Production Deployment Guide
+# AI Career Intelligence Platform – Deployment Guide
 
-This guide provides step-by-step instructions to deploy **MindSeren AI** to production using **Vercel** (Frontend) and **Render** / **Railway** (Backend).
+## 1. Local Development
 
----
+### Backend (FastAPI)
+```bash
+cd backend
+pip install -r requirements.txt
+uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+```
+API Swagger docs: `http://localhost:8000/docs`
 
-## 🚀 Strategy 1: Vercel (Frontend) + Render (Backend) [Recommended]
+### Train ML Classifier
+```bash
+python ml/train_model.py
+```
 
-### Part 1: Deploy Backend to Render.com
-1. Sign in to [Render.com](https://render.com/) with your GitHub account.
-2. Click **New +** ➔ **Web Service**.
-3. Select your repository: `Tanubhattal/mindseren-ai`.
-4. Fill in the build & deploy configuration:
-   - **Root Directory**: `backend`
-   - **Runtime**: `Python 3`
-   - **Build Command**: `pip install -r requirements.txt`
-   - **Start Command**: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-5. Environment Variables:
-   - `SECRET_KEY`: `your_random_production_secret_key`
-   - `DATABASE_URL`: `sqlite:///./mindseren.db` (or your PostgreSQL URI)
-6. Click **Create Web Service**. Note your backend production URL (e.g. `https://mindseren-api.onrender.com`).
-
----
-
-### Part 2: Deploy Frontend to Vercel
-1. Sign in to [Vercel.com](https://vercel.com/) with your GitHub account.
-2. Click **Add New...** ➔ **Project**.
-3. Import `Tanubhattal/mindseren-ai`.
-4. Configure build settings:
-   - **Root Directory**: Select `frontend`
-   - **Framework Preset**: `Next.js`
-   - **Environment Variables**:
-     - `NEXT_PUBLIC_API_URL`: `https://mindseren-api.onrender.com/api/v1` (replace with your Render backend URL)
-5. Click **Deploy**. Your frontend will be live on Vercel (e.g., `https://mindseren-ai.vercel.app`).
+### Frontend (Next.js)
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Dashboard URL: `http://localhost:3000`
 
 ---
 
-## 🐳 Strategy 2: Single-Server Docker Deployment (AWS EC2 / DigitalOcean / Railway)
-
-If deploying to a VPS (Ubuntu / Linux) with Docker installed:
+## 2. Docker Compose (PostgreSQL + pgvector + FastAPI + Next.js)
 
 ```bash
-# 1. Clone repository
-git clone https://github.com/Tanubhattal/mindseren-ai.git
-cd mindseren-ai
-
-# 2. Launch containerized services
-docker-compose up --build -d
-
-# 3. Verify running containers
-docker-compose ps
+docker compose up --build
 ```
-- Frontend UI will run on `http://YOUR_SERVER_IP:3000`
-- Backend API will run on `http://YOUR_SERVER_IP:8000/docs`
+
+Services:
+- `postgres`: `pgvector/pgvector:pg16` on port `5432`
+- `backend`: FastAPI API on port `8000`
+- `frontend`: Next.js production UI on port `3000`
